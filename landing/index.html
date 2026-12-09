@@ -833,30 +833,66 @@
       margin-top: 2px;
     }
 
+    /* macOS Terminal Window with Sequenced Typing & AnimatedSpan */
     .code-wrap {
       position: relative;
       background: var(--ink);
       color: var(--surface);
       border-radius: 14px;
-      padding: 20px;
-      font-size: 0.8rem;
-      line-height: 1.65;
-      overflow-x: auto;
+      border: 1px solid rgba(248, 250, 252, 0.14);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .terminal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      border-bottom: 1px solid rgba(248, 250, 252, 0.12);
+      background: rgba(248, 250, 252, 0.03);
+    }
+
+    .terminal-dots {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .terminal-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: rgba(248, 250, 252, 0.25);
+    }
+
+    .terminal-dot.is-accent {
+      background: var(--accent);
+    }
+
+    .terminal-title {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      color: rgba(248, 250, 252, 0.6);
+    }
+
+    .terminal-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
 
     .copy-btn {
-      position: absolute;
-      top: 12px;
-      right: 12px;
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      padding: 6px 12px;
+      padding: 5px 11px;
       border-radius: 999px;
-      background: rgba(248, 250, 252, 0.12);
+      background: rgba(248, 250, 252, 0.1);
       border: 1px solid rgba(248, 250, 252, 0.2);
       color: var(--surface);
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       font-weight: 600;
       cursor: pointer;
       transition: background-color 0.2s ease, border-color 0.2s ease;
@@ -865,6 +901,61 @@
     .copy-btn:hover {
       background: var(--accent);
       border-color: var(--accent);
+    }
+
+    .terminal-body {
+      padding: 18px;
+      font-size: 0.8rem;
+      line-height: 1.65;
+      overflow-x: auto;
+      min-height: 220px;
+    }
+
+    .terminal-code {
+      display: grid;
+      gap: 4px;
+    }
+
+    .term-line {
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .term-span {
+      opacity: 0;
+      transform: translateY(-5px);
+      transition: opacity 0.3s var(--ease-out-expo), transform 0.3s var(--ease-out-expo);
+      color: rgba(248, 250, 252, 0.78);
+    }
+
+    .term-span.is-shown {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .term-span.is-accent {
+      color: var(--surface);
+      font-weight: 500;
+    }
+
+    .term-typing {
+      color: var(--surface);
+      font-weight: 600;
+    }
+
+    .term-cursor {
+      display: inline-block;
+      width: 7px;
+      height: 1.05em;
+      background: var(--accent);
+      vertical-align: text-bottom;
+      margin-left: 2px;
+      animation: termBlink 0.9s steps(2, start) infinite;
+    }
+
+    @keyframes termBlink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
     }
 
     .deploy-banner {
@@ -1276,9 +1367,20 @@
         <div class="setup-box reveal">
           <div class="setup-content">
             <div class="step-list" id="setupSteps"></div>
-            <div class="code-wrap">
-              <button class="copy-btn" type="button" id="copyCodeBtn">Copy</button>
-              <pre class="mono" id="setupCode"></pre>
+            <div class="code-wrap" id="terminalWindow">
+              <div class="terminal-header">
+                <div class="terminal-dots" aria-hidden="true">
+                  <span class="terminal-dot"></span>
+                  <span class="terminal-dot is-accent"></span>
+                  <span class="terminal-dot"></span>
+                </div>
+                <span class="terminal-title" id="terminalTitle">mouse — zsh</span>
+                <div class="terminal-actions">
+                  <button class="copy-btn" type="button" id="replayCodeBtn">Replay</button>
+                  <button class="copy-btn" type="button" id="copyCodeBtn">Copy</button>
+                </div>
+              </div>
+              <pre class="terminal-body"><code class="terminal-code mono" id="setupCode"></code></pre>
             </div>
           </div>
         </div>
@@ -1585,10 +1687,84 @@
     const setupTabs = document.querySelectorAll('#setupTabs .tab-btn');
     const setupSteps = document.getElementById('setupSteps');
     const setupCode = document.getElementById('setupCode');
+    const terminalWindow = document.getElementById('terminalWindow');
+    const terminalTitle = document.getElementById('terminalTitle');
     const copyCodeBtn = document.getElementById('copyCodeBtn');
+    const replayCodeBtn = document.getElementById('replayCodeBtn');
 
-    function renderSetup(key) {
+    let currentSetupKey = 'php';
+    let terminalRunToken = 0;
+    let terminalHasEnteredView = false;
+
+    function parseTerminalLines(rawCode) {
+      return rawCode.split('\n').map(line => {
+        const trimmed = line.trim();
+        if (!trimmed) return { type: 'spacer', text: '' };
+        if (trimmed.startsWith('#')) return { type: 'comment', text: line };
+        if (trimmed.startsWith('mysql') || trimmed.startsWith('cp ') || trimmed.startsWith('php ') || trimmed.startsWith('mkdir') || trimmed.startsWith('curl')) {
+          return { type: 'typing', text: `$ ${line}` };
+        }
+        return { type: 'span', text: line };
+      });
+    }
+
+    async function playTerminalSequence(rawCode) {
+      const myToken = ++terminalRunToken;
+      const lines = parseTerminalLines(rawCode);
+      const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      setupCode.innerHTML = '';
+
+      const wait = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+
+      for (let idx = 0; idx < lines.length; idx++) {
+        if (myToken !== terminalRunToken) return;
+        const item = lines[idx];
+
+        if (item.type === 'spacer') {
+          const sp = document.createElement('span');
+          sp.className = 'term-line';
+          sp.innerHTML = '&nbsp;';
+          setupCode.appendChild(sp);
+          continue;
+        }
+
+        if (item.type === 'typing' && !reducedMotion) {
+          const row = document.createElement('span');
+          row.className = 'term-line term-typing';
+          const textNode = document.createTextNode('');
+          const cursor = document.createElement('span');
+          cursor.className = 'term-cursor';
+          row.appendChild(textNode);
+          row.appendChild(cursor);
+          setupCode.appendChild(row);
+
+          for (let c = 0; c < item.text.length; c++) {
+            if (myToken !== terminalRunToken) return;
+            textNode.textContent = item.text.slice(0, c + 1);
+            await wait(24);
+          }
+          cursor.remove();
+          await wait(90);
+        } else {
+          const span = document.createElement('span');
+          span.className = `term-line term-span ${item.type === 'comment' ? 'is-accent' : ''}`;
+          span.textContent = item.text;
+          setupCode.appendChild(span);
+
+          if (reducedMotion) {
+            span.classList.add('is-shown');
+          } else {
+            requestAnimationFrame(() => span.classList.add('is-shown'));
+            await wait(120);
+          }
+        }
+      }
+    }
+
+    function renderSetup(key, forcePlay = false) {
+      currentSetupKey = key;
       const g = setupGuides[key];
+      terminalTitle.textContent = `mouse — ${key}`;
       setupSteps.innerHTML = g.steps.map((s, i) => `
         <div class="setup-step">
           <span class="step-num">${i + 1}</span>
@@ -1598,21 +1774,45 @@
           </div>
         </div>
       `).join('');
-      setupCode.textContent = g.code;
       copyCodeBtn.textContent = 'Copy';
+
+      if (terminalHasEnteredView || forcePlay) {
+        playTerminalSequence(g.code);
+      } else {
+        setupCode.textContent = g.code;
+      }
+    }
+
+    if ('IntersectionObserver' in window) {
+      const termObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting && !terminalHasEnteredView) {
+            terminalHasEnteredView = true;
+            playTerminalSequence(setupGuides[currentSetupKey].code);
+            termObserver.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.3 });
+      termObserver.observe(terminalWindow);
+    } else {
+      terminalHasEnteredView = true;
     }
 
     setupTabs.forEach(btn => {
       btn.addEventListener('click', () => {
         setupTabs.forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
-        renderSetup(btn.dataset.setup);
+        renderSetup(btn.dataset.setup, true);
       });
+    });
+
+    replayCodeBtn.addEventListener('click', () => {
+      playTerminalSequence(setupGuides[currentSetupKey].code);
     });
 
     copyCodeBtn.addEventListener('click', async () => {
       try {
-        await navigator.clipboard.writeText(setupCode.textContent);
+        await navigator.clipboard.writeText(setupGuides[currentSetupKey].code);
         copyCodeBtn.textContent = 'Copied!';
         setTimeout(() => { copyCodeBtn.textContent = 'Copy'; }, 1500);
       } catch {
