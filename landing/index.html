@@ -861,14 +861,21 @@
     }
 
     .terminal-dot {
-      width: 9px;
-      height: 9px;
+      width: 10px;
+      height: 10px;
       border-radius: 999px;
-      background: rgba(248, 250, 252, 0.25);
     }
 
-    .terminal-dot.is-accent {
-      background: var(--accent);
+    .terminal-dot.is-red {
+      background: #FF5F56;
+    }
+
+    .terminal-dot.is-yellow {
+      background: #FFBD2E;
+    }
+
+    .terminal-dot.is-green {
+      background: #27C93F;
     }
 
     .terminal-title {
@@ -1370,9 +1377,9 @@
             <div class="code-wrap" id="terminalWindow">
               <div class="terminal-header">
                 <div class="terminal-dots" aria-hidden="true">
-                  <span class="terminal-dot"></span>
-                  <span class="terminal-dot is-accent"></span>
-                  <span class="terminal-dot"></span>
+                  <span class="terminal-dot is-red"></span>
+                  <span class="terminal-dot is-yellow"></span>
+                  <span class="terminal-dot is-green"></span>
                 </div>
                 <span class="terminal-title" id="terminalTitle">mouse — zsh</span>
                 <div class="terminal-actions">
