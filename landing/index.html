@@ -3,26 +3,27 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mouse. — Campus Peer-Service Platform | Architecture &amp; Setup Guide</title>
+  <title>Mouse. — Campus Peer-Service Platform</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
   <style>
     /* Strict 3-Color Professional Palette (No Neon)
-       1. Canvas / Surface : #F8FAFC (and #FFFFFF tint for elevated cards)
-       2. Deep Navy Ink    : #0F172A
-       3. Royal Cobalt     : #1D4ED8
+       1. Paper / Surface : #F8FAFC (elevated #FFFFFF)
+       2. Deep Navy Ink   : #0F172A
+       3. Royal Cobalt    : #1D4ED8
     */
     :root {
       --bg: #F8FAFC;
       --surface: #FFFFFF;
       --ink: #0F172A;
-      --ink-muted: rgba(15, 23, 42, 0.68);
-      --ink-subtle: rgba(15, 23, 42, 0.45);
-      --border: rgba(15, 23, 42, 0.12);
+      --ink-muted: rgba(15, 23, 42, 0.66);
+      --ink-subtle: rgba(15, 23, 42, 0.44);
+      --border: rgba(15, 23, 42, 0.11);
       --accent: #1D4ED8;
       --accent-tint: rgba(29, 78, 216, 0.08);
       --accent-border: rgba(29, 78, 216, 0.28);
+      --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     * {
@@ -37,10 +38,16 @@
       color: var(--ink);
       line-height: 1.6;
       -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, .display {
+      font-family: 'Space Grotesk', 'Inter', sans-serif;
+      letter-spacing: -0.03em;
     }
 
     code, pre, .mono {
-      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
     }
 
     a {
@@ -49,18 +56,66 @@
     }
 
     .container {
-      max-width: 1120px;
+      max-width: 1140px;
       margin: 0 auto;
       padding: 0 24px;
     }
 
-    /* Header */
+    /* Scroll Progress Bar */
+    .scroll-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      z-index: 60;
+      background: transparent;
+      pointer-events: none;
+    }
+
+    .scroll-progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.08s linear;
+    }
+
+    /* Scroll Reveal Animations */
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.65s var(--ease-out-expo), transform 0.65s var(--ease-out-expo);
+      will-change: opacity, transform;
+    }
+
+    .reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .reveal-delay-1 { transition-delay: 0.06s; }
+    .reveal-delay-2 { transition-delay: 0.12s; }
+    .reveal-delay-3 { transition-delay: 0.18s; }
+    .reveal-delay-4 { transition-delay: 0.24s; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .reveal {
+        opacity: 1;
+        transform: none;
+        transition: none;
+      }
+      * {
+        scroll-behavior: auto !important;
+      }
+    }
+
+    /* Sticky Floating Pill Header */
     header {
       position: sticky;
       top: 0;
-      z-index: 40;
-      background: rgba(248, 250, 252, 0.92);
-      backdrop-filter: blur(8px);
+      z-index: 50;
+      background: rgba(248, 250, 252, 0.85);
+      backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border);
     }
 
@@ -69,45 +124,61 @@
       align-items: center;
       justify-content: space-between;
       height: 68px;
-      gap: 24px;
+      gap: 20px;
     }
 
     .brand {
       display: flex;
       align-items: center;
       gap: 10px;
+      font-family: 'Space Grotesk', sans-serif;
       font-weight: 700;
-      font-size: 1.125rem;
-      letter-spacing: -0.02em;
+      font-size: 1.2rem;
+      letter-spacing: -0.03em;
     }
 
     .brand-mark {
-      width: 34px;
-      height: 34px;
-      border-radius: 8px;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
       background: var(--ink);
       color: var(--surface);
       display: grid;
       place-items: center;
-      transition: background-color 0.2s ease, transform 0.2s ease;
+      transition: transform 0.35s var(--ease-out-expo), background-color 0.25s ease;
     }
 
     .brand:hover .brand-mark {
       background: var(--accent);
-      transform: translateY(-1px);
+      transform: rotate(-6deg) scale(1.06);
     }
 
     nav {
       display: flex;
       align-items: center;
-      gap: 24px;
-      font-size: 0.9rem;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 4px;
+      border-radius: 999px;
+    }
+
+    nav a {
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.84rem;
       font-weight: 500;
       color: var(--ink-muted);
+      transition: color 0.2s ease, background-color 0.2s ease;
     }
 
     nav a:hover {
-      color: var(--accent);
+      color: var(--ink);
+    }
+
+    nav a.active-nav {
+      background: var(--ink);
+      color: var(--surface);
     }
 
     .nav-cta {
@@ -115,29 +186,30 @@
       align-items: center;
       gap: 8px;
       padding: 9px 16px;
-      border-radius: 8px;
-      background: var(--ink);
+      border-radius: 999px;
+      background: var(--accent);
       color: var(--surface);
-      font-size: 0.875rem;
+      font-size: 0.84rem;
       font-weight: 600;
-      transition: background-color 0.2s ease, transform 0.15s ease;
+      transition: transform 0.25s var(--ease-out-expo), opacity 0.2s ease;
     }
 
     .nav-cta:hover {
-      background: var(--accent);
-      transform: translateY(-1px);
+      transform: translateY(-2px);
+      opacity: 0.94;
     }
 
     /* Hero */
     .hero {
-      padding: 72px 0 56px;
+      padding: 76px 0 64px;
       border-bottom: 1px solid var(--border);
+      position: relative;
     }
 
     .hero-grid {
       display: grid;
-      grid-template-columns: 1.15fr 0.85fr;
-      gap: 48px;
+      grid-template-columns: 1.12fr 0.88fr;
+      gap: 44px;
       align-items: center;
     }
 
@@ -145,28 +217,38 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 6px 12px;
+      padding: 6px 14px;
       border-radius: 999px;
-      background: var(--accent-tint);
-      border: 1px solid var(--accent-border);
-      color: var(--accent);
-      font-size: 0.8rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      font-size: 0.78rem;
       font-weight: 600;
-      margin-bottom: 20px;
+      margin-bottom: 22px;
+    }
+
+    .eyebrow-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--accent);
     }
 
     h1 {
-      font-size: clamp(2.1rem, 4vw, 3.1rem);
-      line-height: 1.12;
-      letter-spacing: -0.03em;
+      font-size: clamp(2.35rem, 4.4vw, 3.45rem);
+      line-height: 1.05;
       font-weight: 700;
       margin-bottom: 18px;
     }
 
+    h1 .accent-word {
+      color: var(--accent);
+    }
+
     .hero-sub {
-      font-size: 1.08rem;
+      font-size: 1.05rem;
       color: var(--ink-muted);
-      max-width: 56ch;
+      max-width: 54ch;
       margin-bottom: 28px;
     }
 
@@ -174,76 +256,100 @@
       display: flex;
       flex-wrap: wrap;
       gap: 12px;
-      margin-bottom: 32px;
+      margin-bottom: 30px;
     }
 
     .btn-primary {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 12px 20px;
-      border-radius: 8px;
-      background: var(--accent);
+      padding: 13px 22px;
+      border-radius: 999px;
+      background: var(--ink);
       color: var(--surface);
       font-weight: 600;
-      font-size: 0.95rem;
-      border: 1px solid var(--accent);
+      font-size: 0.92rem;
+      border: 1px solid var(--ink);
       cursor: pointer;
-      transition: transform 0.15s ease, opacity 0.2s ease;
+      transition: transform 0.25s var(--ease-out-expo), background-color 0.2s ease, border-color 0.2s ease;
     }
 
     .btn-primary:hover {
-      transform: translateY(-1px);
-      opacity: 0.94;
+      background: var(--accent);
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    .btn-primary svg,
+    .btn-secondary svg {
+      transition: transform 0.25s var(--ease-out-expo);
+    }
+
+    .btn-primary:hover svg {
+      transform: translateX(3px);
     }
 
     .btn-secondary {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 12px 20px;
-      border-radius: 8px;
+      padding: 13px 22px;
+      border-radius: 999px;
       background: var(--surface);
       color: var(--ink);
       font-weight: 600;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       border: 1px solid var(--border);
       cursor: pointer;
-      transition: border-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+      transition: transform 0.25s var(--ease-out-expo), border-color 0.2s ease, color 0.2s ease;
     }
 
     .btn-secondary:hover {
       border-color: var(--accent);
       color: var(--accent);
-      transform: translateY(-1px);
+      transform: translateY(-2px);
     }
 
-    .stack-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
+    .bento-mini {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
     }
 
-    .stack-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 11px;
-      border-radius: 6px;
+    .mini-stat {
       background: var(--surface);
       border: 1px solid var(--border);
-      font-size: 0.8rem;
-      font-weight: 500;
+      border-radius: 14px;
+      padding: 12px 14px;
+      transition: border-color 0.2s ease, transform 0.25s var(--ease-out-expo);
+    }
+
+    .mini-stat:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    .mini-stat strong {
+      display: block;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.15rem;
+      color: var(--ink);
+    }
+
+    .mini-stat span {
+      font-size: 0.76rem;
       color: var(--ink-muted);
     }
 
-    /* Hero Summary Card */
+    /* Hero Interactive Feed Card */
     .hero-panel {
       background: var(--ink);
       color: var(--surface);
-      border-radius: 14px;
+      border-radius: 20px;
       padding: 24px;
       border: 1px solid var(--ink);
+      position: relative;
+      overflow: hidden;
     }
 
     .panel-header {
@@ -253,45 +359,45 @@
       padding-bottom: 14px;
       margin-bottom: 16px;
       border-bottom: 1px solid rgba(248, 250, 252, 0.14);
-      font-size: 0.82rem;
+      font-size: 0.78rem;
       color: rgba(248, 250, 252, 0.72);
     }
 
     .panel-badge {
-      padding: 3px 9px;
+      padding: 4px 10px;
       border-radius: 999px;
-      background: rgba(29, 78, 216, 0.35);
-      border: 1px solid rgba(248, 250, 252, 0.2);
+      background: var(--accent);
       color: var(--surface);
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       font-weight: 600;
     }
 
     .stat-list {
       display: grid;
-      gap: 14px;
+      gap: 12px;
     }
 
     .stat-row {
       display: flex;
       align-items: flex-start;
       gap: 12px;
-      padding: 12px;
-      border-radius: 10px;
-      background: rgba(248, 250, 252, 0.06);
+      padding: 13px;
+      border-radius: 14px;
+      background: rgba(248, 250, 252, 0.05);
       border: 1px solid rgba(248, 250, 252, 0.1);
-      transition: border-color 0.2s ease, background-color 0.2s ease;
+      transition: transform 0.25s var(--ease-out-expo), border-color 0.2s ease, background-color 0.2s ease;
     }
 
     .stat-row:hover {
+      transform: translateX(4px);
       border-color: rgba(248, 250, 252, 0.28);
       background: rgba(248, 250, 252, 0.09);
     }
 
     .stat-icon {
-      width: 34px;
-      height: 34px;
-      border-radius: 8px;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
       background: var(--accent);
       color: var(--surface);
       display: grid;
@@ -306,24 +412,30 @@
     }
 
     .stat-row p {
-      font-size: 0.82rem;
+      font-size: 0.81rem;
       color: rgba(248, 250, 252, 0.72);
     }
 
-    /* Section Commons */
+    /* Sections */
     section {
-      padding: 68px 0;
+      padding: 76px 0;
       border-bottom: 1px solid var(--border);
     }
 
     .section-head {
-      max-width: 660px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
       margin-bottom: 36px;
+      flex-wrap: wrap;
     }
 
     .section-label {
-      font-size: 0.78rem;
-      font-weight: 700;
+      display: inline-block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+      font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 0.08em;
       color: var(--accent);
@@ -331,47 +443,48 @@
     }
 
     h2 {
-      font-size: clamp(1.55rem, 2.6vw, 2.1rem);
+      font-size: clamp(1.65rem, 2.8vw, 2.3rem);
       font-weight: 700;
-      letter-spacing: -0.02em;
-      margin-bottom: 10px;
+      line-height: 1.12;
     }
 
     .section-desc {
       color: var(--ink-muted);
-      font-size: 0.98rem;
+      font-size: 0.96rem;
+      max-width: 48ch;
     }
 
-    /* Interactive Icon Cards */
+    /* Interactive Stage Cards */
     .cards-4 {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 16px;
+      gap: 14px;
     }
 
     .cards-3 {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 18px;
+      gap: 14px;
     }
 
     .i-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 16px;
       padding: 20px;
       cursor: pointer;
       text-align: left;
-      transition: transform 0.18s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      position: relative;
+      transition: transform 0.3s var(--ease-out-expo), border-color 0.2s ease, box-shadow 0.25s ease;
       display: flex;
       flex-direction: column;
       gap: 12px;
     }
 
     .i-card:hover {
-      transform: translateY(-3px);
+      transform: translateY(-4px);
       border-color: var(--accent-border);
-      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.06);
+      box-shadow: 0 14px 28px rgba(15, 23, 42, 0.06);
     }
 
     .i-card.active {
@@ -379,29 +492,34 @@
       box-shadow: 0 0 0 2px var(--accent-tint);
     }
 
+    .card-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
     .icon-box {
-      width: 42px;
-      height: 42px;
-      border-radius: 10px;
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
       background: var(--accent-tint);
       color: var(--accent);
       display: grid;
       place-items: center;
-      transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+      transition: transform 0.3s var(--ease-out-expo), background-color 0.25s ease, color 0.25s ease;
     }
 
     .i-card:hover .icon-box,
     .i-card.active .icon-box {
       background: var(--accent);
       color: var(--surface);
-      transform: scale(1.05);
+      transform: scale(1.06) rotate(-3deg);
     }
 
     .step-tag {
+      font-family: 'JetBrains Mono', monospace;
       font-size: 0.72rem;
-      font-weight: 700;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
+      font-weight: 600;
       color: var(--ink-subtle);
     }
 
@@ -410,27 +528,33 @@
     }
 
     .i-card h3 {
-      font-size: 1rem;
+      font-size: 1.02rem;
       font-weight: 600;
       color: var(--ink);
     }
 
     .i-card p {
-      font-size: 0.87rem;
+      font-size: 0.86rem;
       color: var(--ink-muted);
     }
 
-    /* Interactive Stage Inspector */
+    /* Stage Inspector */
     .inspector {
-      margin-top: 20px;
+      margin-top: 18px;
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 18px;
       padding: 24px;
       display: grid;
-      grid-template-columns: 1.15fr 0.85fr;
+      grid-template-columns: 1.1fr 0.9fr;
       gap: 24px;
       align-items: start;
+      transition: opacity 0.25s ease, transform 0.25s var(--ease-out-expo);
+    }
+
+    .inspector.switching {
+      opacity: 0.6;
+      transform: translateY(4px);
     }
 
     .inspector-meta {
@@ -441,11 +565,11 @@
     }
 
     .meta-chip {
-      padding: 4px 10px;
-      border-radius: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
       background: var(--bg);
       border: 1px solid var(--border);
-      font-size: 0.78rem;
+      font-size: 0.77rem;
       font-weight: 500;
     }
 
@@ -456,49 +580,51 @@
     .inspector-code {
       background: var(--ink);
       color: var(--surface);
-      border-radius: 10px;
+      border-radius: 14px;
       padding: 18px;
-      font-size: 0.8rem;
-      line-height: 1.55;
+      font-size: 0.79rem;
+      line-height: 1.6;
       overflow-x: auto;
       white-space: pre-wrap;
     }
 
-    /* Tabs & Filters */
+    /* Pill Tabs */
     .tab-bar {
-      display: flex;
+      display: inline-flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 6px;
       margin-bottom: 22px;
+      padding: 5px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
     }
 
     .tab-btn {
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      padding: 9px 15px;
-      border-radius: 8px;
-      background: var(--surface);
-      border: 1px solid var(--border);
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: transparent;
+      border: none;
       color: var(--ink-muted);
-      font-size: 0.86rem;
+      font-size: 0.84rem;
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.18s ease;
+      transition: all 0.2s var(--ease-out-expo);
     }
 
     .tab-btn:hover {
-      border-color: var(--accent-border);
       color: var(--ink);
     }
 
     .tab-btn.active {
       background: var(--ink);
-      border-color: var(--ink);
       color: var(--surface);
     }
 
-    /* File Explorer Grid */
+    /* File Explorer Bento Grid */
     .file-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -508,15 +634,15 @@
     .file-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 16px;
-      cursor: pointer;
-      transition: border-color 0.2s ease, transform 0.15s ease;
+      border-radius: 16px;
+      padding: 18px;
+      transition: transform 0.28s var(--ease-out-expo), border-color 0.2s ease, box-shadow 0.25s ease;
     }
 
     .file-card:hover {
       border-color: var(--accent);
-      transform: translateY(-2px);
+      transform: translateY(-3px);
+      box-shadow: 0 12px 24px rgba(15, 23, 42, 0.05);
     }
 
     .file-card-top {
@@ -524,7 +650,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      margin-bottom: 8px;
+      margin-bottom: 10px;
     }
 
     .file-name {
@@ -532,18 +658,23 @@
       align-items: center;
       gap: 8px;
       font-weight: 600;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       color: var(--ink);
     }
 
     .file-name svg {
       color: var(--accent);
+      transition: transform 0.25s var(--ease-out-expo);
+    }
+
+    .file-card:hover .file-name svg {
+      transform: scale(1.12);
     }
 
     .file-cat {
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 600;
-      padding: 3px 8px;
+      padding: 3px 9px;
       border-radius: 999px;
       background: var(--accent-tint);
       color: var(--accent);
@@ -554,10 +685,10 @@
       color: var(--ink-muted);
     }
 
-    /* Pricing & Estimator */
+    /* Usage & Estimator */
     .usage-grid {
       display: grid;
-      grid-template-columns: 1.1fr 0.9fr;
+      grid-template-columns: 1.12fr 0.88fr;
       gap: 24px;
       align-items: start;
     }
@@ -567,23 +698,24 @@
       border-collapse: collapse;
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 16px;
       overflow: hidden;
     }
 
     .service-table th,
     .service-table td {
       text-align: left;
-      padding: 14px 16px;
+      padding: 14px 18px;
       border-bottom: 1px solid var(--border);
       font-size: 0.9rem;
     }
 
     .service-table th {
       background: var(--bg);
-      font-size: 0.78rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.06em;
       color: var(--ink-subtle);
     }
 
@@ -592,6 +724,7 @@
     }
 
     .price-badge {
+      font-family: 'Space Grotesk', sans-serif;
       font-weight: 700;
       color: var(--accent);
     }
@@ -599,8 +732,8 @@
     .estimator-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 22px;
+      border-radius: 18px;
+      padding: 24px;
     }
 
     .form-group {
@@ -609,7 +742,7 @@
 
     .form-group label {
       display: block;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 600;
       margin-bottom: 6px;
       color: var(--ink);
@@ -617,13 +750,14 @@
 
     .form-control {
       width: 100%;
-      padding: 10px 12px;
-      border-radius: 8px;
+      padding: 11px 13px;
+      border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--bg);
       color: var(--ink);
       font-family: inherit;
       font-size: 0.9rem;
+      transition: border-color 0.2s ease;
     }
 
     .form-control:focus {
@@ -635,33 +769,39 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 14px 16px;
-      border-radius: 10px;
+      padding: 16px 18px;
+      border-radius: 14px;
       background: var(--ink);
       color: var(--surface);
       margin-top: 8px;
     }
 
     .total-box span {
-      font-size: 0.85rem;
-      color: rgba(248, 250, 252, 0.75);
+      font-size: 0.82rem;
+      color: rgba(248, 250, 252, 0.74);
     }
 
     .total-box strong {
-      font-size: 1.35rem;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.45rem;
       font-weight: 700;
+      transition: transform 0.2s var(--ease-out-expo);
+    }
+
+    .total-box strong.bump {
+      transform: scale(1.08);
     }
 
     /* Setup Terminal */
     .setup-box {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 18px;
       overflow: hidden;
     }
 
     .setup-content {
-      padding: 24px;
+      padding: 26px;
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 24px;
@@ -669,7 +809,7 @@
 
     .step-list {
       display: grid;
-      gap: 14px;
+      gap: 16px;
     }
 
     .setup-step {
@@ -679,12 +819,13 @@
     }
 
     .step-num {
-      width: 26px;
-      height: 26px;
+      width: 28px;
+      height: 28px;
       border-radius: 999px;
       background: var(--accent-tint);
       color: var(--accent);
-      font-size: 0.8rem;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 0.82rem;
       font-weight: 700;
       display: grid;
       place-items: center;
@@ -696,10 +837,10 @@
       position: relative;
       background: var(--ink);
       color: var(--surface);
-      border-radius: 10px;
-      padding: 18px;
+      border-radius: 14px;
+      padding: 20px;
       font-size: 0.8rem;
-      line-height: 1.6;
+      line-height: 1.65;
       overflow-x: auto;
     }
 
@@ -710,14 +851,15 @@
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      padding: 5px 10px;
-      border-radius: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
       background: rgba(248, 250, 252, 0.12);
       border: 1px solid rgba(248, 250, 252, 0.2);
       color: var(--surface);
       font-size: 0.74rem;
       font-weight: 600;
       cursor: pointer;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
     }
 
     .copy-btn:hover {
@@ -725,11 +867,10 @@
       border-color: var(--accent);
     }
 
-    /* Note Banner */
     .deploy-banner {
-      margin-top: 24px;
+      margin-top: 22px;
       padding: 18px 20px;
-      border-radius: 10px;
+      border-radius: 14px;
       background: var(--accent-tint);
       border: 1px solid var(--accent-border);
       display: flex;
@@ -743,9 +884,42 @@
       margin-top: 2px;
     }
 
-    /* Footer */
+    /* Scroll-to-Action Floating Pill */
+    .scroll-dock {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 45;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: var(--ink);
+      color: var(--surface);
+      font-size: 0.82rem;
+      font-weight: 600;
+      border: 1px solid var(--ink);
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.18);
+      opacity: 0;
+      transform: translateY(14px);
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s var(--ease-out-expo), background-color 0.2s ease;
+    }
+
+    .scroll-dock.visible {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .scroll-dock:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
     footer {
-      padding: 36px 0;
+      padding: 36px 0 80px;
       font-size: 0.86rem;
       color: var(--ink-muted);
     }
@@ -784,13 +958,19 @@
     @media (max-width: 600px) {
       .cards-4,
       .cards-3,
-      .file-grid {
+      .file-grid,
+      .bento-mini {
         grid-template-columns: 1fr;
       }
     }
   </style>
 </head>
 <body>
+
+  <!-- Scroll Progress Bar -->
+  <div class="scroll-progress" aria-hidden="true">
+    <div class="scroll-progress-bar" id="scrollProgressBar"></div>
+  </div>
 
   <!-- Header -->
   <header>
@@ -802,16 +982,16 @@
         <span>Mouse.</span>
       </a>
 
-      <nav aria-label="Primary navigation">
-        <a href="#how-it-works">How It Works</a>
-        <a href="#whats-inside">What's Inside</a>
-        <a href="#how-to-use">How to Use</a>
-        <a href="#how-to-run">How to Run</a>
+      <nav aria-label="Primary navigation" id="topNav">
+        <a href="#how-it-works" data-section="how-it-works">How It Works</a>
+        <a href="#whats-inside" data-section="whats-inside">What's Inside</a>
+        <a href="#how-to-use" data-section="how-to-use">How to Use</a>
+        <a href="#how-to-run" data-section="how-to-run">How to Run</a>
       </nav>
 
       <a href="#how-to-run" class="nav-cta">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
-        Run Locally
+        <span>Run Locally</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
       </a>
     </div>
   </header>
@@ -820,36 +1000,43 @@
   <main id="top">
     <section class="hero">
       <div class="container hero-grid">
-        <div>
+        <div class="reveal is-visible">
           <div class="eyebrow">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+            <span class="eyebrow-dot"></span>
             PHP 8.0+ &bull; MySQL 8.0 &bull; Razorpay &bull; Telegram Bot
           </div>
-          <h1>Campus Peer-Service Platform, Explained &amp; Ready to Run.</h1>
+          <h1>Campus peer tasks, <span class="accent-word">shipped</span> in real time.</h1>
           <p class="hero-sub">
-            <strong>Mouse.</strong> is a 3-sided marketplace connecting students who need academic paperwork or printing done with a squad of peer specialists—coordinated in real time through Razorpay checkout and Telegram inline buttons.
+            <strong>Mouse.</strong> connects students who need academic paperwork or printing done with a peer specialist squad—powered by Razorpay checkout, atomic SQL locks, and Telegram inline buttons.
           </p>
           <div class="hero-actions">
             <a href="#how-it-works" class="btn-primary">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
               Explore Workflow
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
             </a>
             <a href="#how-to-run" class="btn-secondary">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
               Self-Hosting Guide
             </a>
           </div>
-          <div class="stack-pills">
-            <span class="stack-pill">Zero-Framework PHP 8</span>
-            <span class="stack-pill">PDO Prepared Statements</span>
-            <span class="stack-pill">HMAC-SHA256 Signed Links</span>
-            <span class="stack-pill">Atomic DB Locking</span>
+          <div class="bento-mini">
+            <div class="mini-stat">
+              <strong>0 Deps</strong>
+              <span>Pure PHP 8 + PDO</span>
+            </div>
+            <div class="mini-stat">
+              <strong>10s Poll</strong>
+              <span>Live Student Dashboard</span>
+            </div>
+            <div class="mini-stat">
+              <strong>HMAC-256</strong>
+              <span>Signed Claim Links</span>
+            </div>
           </div>
         </div>
 
-        <aside class="hero-panel" aria-label="Platform architecture highlights">
+        <aside class="hero-panel reveal reveal-delay-2 is-visible" aria-label="Platform architecture highlights">
           <div class="panel-header">
-            <span class="mono">architecture.overview</span>
+            <span class="mono">system.dispatch</span>
             <span class="panel-badge">3-Sided Flow</span>
           </div>
           <div class="stat-list">
@@ -858,8 +1045,8 @@
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
               </div>
               <div>
-                <h3>No Admin Portal Needed</h3>
-                <p>Squad specialists claim and complete orders directly from Telegram inline keyboard buttons.</p>
+                <h3>Zero Admin Portal</h3>
+                <p>Specialists accept and complete orders straight from Telegram inline buttons.</p>
               </div>
             </div>
             <div class="stat-row">
@@ -868,7 +1055,7 @@
               </div>
               <div>
                 <h3>Race-Condition Safe</h3>
-                <p>Atomic SQL state transitions ensure only the first specialist to click "Accept &amp; Start" claims the job.</p>
+                <p>Atomic database locks guarantee only the first specialist claims each job.</p>
               </div>
             </div>
             <div class="stat-row">
@@ -876,8 +1063,8 @@
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
               </div>
               <div>
-                <h3>Live 10-Second Polling</h3>
-                <p>Students track order progress from <code>received</code> to <code>in_progress</code> to <code>completed</code> on their dashboard.</p>
+                <h3>Instant Status Sync</h3>
+                <p>Transitions cleanly from <code>received</code> to <code>in_progress</code> to <code>completed</code>.</p>
               </div>
             </div>
           </div>
@@ -888,53 +1075,63 @@
     <!-- How It Works -->
     <section id="how-it-works">
       <div class="container">
-        <div class="section-head">
-          <div class="section-label">01 &bull; Interactive Workflow</div>
-          <h2>How Mouse. Works End-to-End</h2>
-          <p class="section-desc">Click any stage below to inspect the exact PHP handler, database state transition, and Telegram payload behind it.</p>
+        <div class="section-head reveal">
+          <div>
+            <div class="section-label">01 &bull; Interactive Workflow</div>
+            <h2>How Mouse. Works End-to-End</h2>
+          </div>
+          <p class="section-desc">Tap any stage card to inspect the exact PHP handler, database state transition, and Telegram payload behind it.</p>
         </div>
 
         <div class="cards-4" role="tablist" aria-label="Order lifecycle stages">
-          <button class="i-card active" type="button" data-stage="0" role="tab" aria-selected="true">
-            <div class="icon-box">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+          <button class="i-card active reveal reveal-delay-1" type="button" data-stage="0" role="tab" aria-selected="true">
+            <div class="card-top-row">
+              <div class="icon-box">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+              </div>
+              <span class="step-tag">01</span>
             </div>
-            <span class="step-tag">Stage 01</span>
             <h3>Submit &amp; Upload</h3>
-            <p>Student selects a service, sets a deadline, and attaches PDF, DOC, or image files.</p>
+            <p>Student picks a service, sets a deadline, and uploads PDF, DOC, or image files.</p>
           </button>
 
-          <button class="i-card" type="button" data-stage="1" role="tab" aria-selected="false">
-            <div class="icon-box">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+          <button class="i-card reveal reveal-delay-2" type="button" data-stage="1" role="tab" aria-selected="false">
+            <div class="card-top-row">
+              <div class="icon-box">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+              </div>
+              <span class="step-tag">02</span>
             </div>
-            <span class="step-tag">Stage 02</span>
             <h3>Razorpay Checkout</h3>
-            <p>Payment is verified with HMAC-SHA256 signatures and idempotency guards.</p>
+            <p>Signature verified via HMAC-SHA256 with replay-safe idempotency guards.</p>
           </button>
 
-          <button class="i-card" type="button" data-stage="2" role="tab" aria-selected="false">
-            <div class="icon-box">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          <button class="i-card reveal reveal-delay-3" type="button" data-stage="2" role="tab" aria-selected="false">
+            <div class="card-top-row">
+              <div class="icon-box">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+              </div>
+              <span class="step-tag">03</span>
             </div>
-            <span class="step-tag">Stage 03</span>
             <h3>Telegram Dispatch</h3>
-            <p>Squad group receives an alert with signed Accept, Done, and WhatsApp buttons.</p>
+            <p>Squad group receives an instant alert with signed Accept, Done &amp; WhatsApp links.</p>
           </button>
 
-          <button class="i-card" type="button" data-stage="3" role="tab" aria-selected="false">
-            <div class="icon-box">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          <button class="i-card reveal reveal-delay-4" type="button" data-stage="3" role="tab" aria-selected="false">
+            <div class="card-top-row">
+              <div class="icon-box">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+              </div>
+              <span class="step-tag">04</span>
             </div>
-            <span class="step-tag">Stage 04</span>
             <h3>Live Completion</h3>
             <p>Specialist marks the job done and the student dashboard updates automatically.</p>
           </button>
         </div>
 
-        <div class="inspector" id="stageInspector">
+        <div class="inspector reveal" id="stageInspector">
           <div>
-            <h3 id="stageTitle" style="font-size: 1.15rem; font-weight: 700;">Stage 01: Service Intake &amp; File Validation</h3>
+            <h3 id="stageTitle" style="font-size: 1.2rem; font-weight: 700;">Stage 01: Service Intake &amp; File Validation</h3>
             <div class="inspector-meta" id="stageMeta"></div>
             <p id="stageDesc" style="color: var(--ink-muted); font-size: 0.94rem;"></p>
           </div>
@@ -946,39 +1143,43 @@
     <!-- What's Inside -->
     <section id="whats-inside">
       <div class="container">
-        <div class="section-head">
-          <div class="section-label">02 &bull; Codebase Architecture</div>
-          <h2>What Is Inside This Project</h2>
-          <p class="section-desc">A clean, dependency-free PHP 8 codebase. Filter by module to inspect what each file does.</p>
+        <div class="section-head reveal">
+          <div>
+            <div class="section-label">02 &bull; Codebase Bento</div>
+            <h2>What Is Inside This Project</h2>
+          </div>
+          <p class="section-desc">Pure PHP 8 + PDO with zero Composer dependencies. Filter by layer to see what each file handles.</p>
         </div>
 
-        <div class="tab-bar" id="fileFilters">
+        <div class="tab-bar reveal" id="fileFilters">
           <button class="tab-btn active" type="button" data-filter="all">All Files (12)</button>
           <button class="tab-btn" type="button" data-filter="student">Student Flow</button>
           <button class="tab-btn" type="button" data-filter="squad">Squad &amp; Telegram</button>
           <button class="tab-btn" type="button" data-filter="security">Security &amp; Core</button>
         </div>
 
-        <div class="file-grid" id="fileGrid"></div>
+        <div class="file-grid reveal" id="fileGrid"></div>
       </div>
     </section>
 
     <!-- How to Use -->
     <section id="how-to-use">
       <div class="container">
-        <div class="section-head">
-          <div class="section-label">03 &bull; User &amp; Squad Flows</div>
-          <h2>How to Use Mouse.</h2>
-          <p class="section-desc">Browse the service catalog or test the built-in pricing calculator just like the live intake wizard.</p>
+        <div class="section-head reveal">
+          <div>
+            <div class="section-label">03 &bull; Catalog &amp; Pricing</div>
+            <h2>How to Use Mouse.</h2>
+          </div>
+          <p class="section-desc">Switch between Software and Hardware services or test the live pricing estimator.</p>
         </div>
 
-        <div class="tab-bar" id="serviceTabs">
+        <div class="tab-bar reveal" id="serviceTabs">
           <button class="tab-btn active" type="button" data-cat="software">Software Services</button>
           <button class="tab-btn" type="button" data-cat="hardware">Hardware Services</button>
         </div>
 
         <div class="usage-grid">
-          <div>
+          <div class="reveal">
             <table class="service-table" id="serviceTable">
               <thead>
                 <tr>
@@ -990,13 +1191,13 @@
               <tbody></tbody>
             </table>
 
-            <div class="cards-3" style="margin-top: 18px;">
+            <div class="cards-3" style="margin-top: 16px;">
               <div class="i-card" style="cursor: default;">
                 <div class="icon-box">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
                 </div>
                 <h3>1. Upload &amp; Pay</h3>
-                <p>Supports PDF, DOC, DOCX, JPG, PNG up to 20 MB with UPI, Cards, or NetBanking.</p>
+                <p>PDF, DOC, DOCX, JPG, PNG up to 20 MB with UPI, Cards, or NetBanking.</p>
               </div>
               <div class="i-card" style="cursor: default;">
                 <div class="icon-box">
@@ -1010,15 +1211,15 @@
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
                 </div>
                 <h3>3. Recover Anytime</h3>
-                <p>Students can restore their session using WhatsApp number + Order Reference.</p>
+                <p>Restore any session using WhatsApp number + Order Reference.</p>
               </div>
             </div>
           </div>
 
           <!-- Interactive Cost Estimator -->
-          <div class="estimator-card">
-            <h3 style="font-size: 1.05rem; font-weight: 700; margin-bottom: 4px;">Interactive Order Estimator</h3>
-            <p style="font-size: 0.84rem; color: var(--ink-muted); margin-bottom: 18px;">Preview how <code>create_order.php</code> calculates totals server-side.</p>
+          <div class="estimator-card reveal reveal-delay-2">
+            <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 4px;">Interactive Order Estimator</h3>
+            <p style="font-size: 0.84rem; color: var(--ink-muted); margin-bottom: 18px;">Mirrors how <code>create_order.php</code> calculates totals server-side.</p>
 
             <div class="form-group">
               <label for="calcService">Select Service</label>
@@ -1057,20 +1258,22 @@
     <!-- How to Run -->
     <section id="how-to-run">
       <div class="container">
-        <div class="section-head">
-          <div class="section-label">04 &bull; Deployment &amp; Setup</div>
-          <h2>How to Run This Project</h2>
-          <p class="section-desc">Choose your environment below to view the exact commands, database import steps, and Telegram setup.</p>
+        <div class="section-head reveal">
+          <div>
+            <div class="section-label">04 &bull; Setup &amp; Launch</div>
+            <h2>How to Run This Project</h2>
+          </div>
+          <p class="section-desc">Pick your runtime below to view the exact setup steps, database import commands, and Telegram webhook config.</p>
         </div>
 
-        <div class="tab-bar" id="setupTabs">
+        <div class="tab-bar reveal" id="setupTabs">
           <button class="tab-btn active" type="button" data-setup="php">PHP Built-in Server</button>
           <button class="tab-btn" type="button" data-setup="xampp">XAMPP (Local)</button>
           <button class="tab-btn" type="button" data-setup="shared">Shared Hosting (cPanel)</button>
           <button class="tab-btn" type="button" data-setup="telegram">Telegram Bot Setup</button>
         </div>
 
-        <div class="setup-box">
+        <div class="setup-box reveal">
           <div class="setup-content">
             <div class="step-list" id="setupSteps"></div>
             <div class="code-wrap">
@@ -1080,12 +1283,12 @@
           </div>
         </div>
 
-        <div class="deploy-banner">
+        <div class="deploy-banner reveal">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
           <div>
             <strong style="font-size: 0.92rem;">Hosting Note (Vercel vs. PHP Host):</strong>
             <p style="font-size: 0.86rem; color: var(--ink-muted); margin-top: 2px;">
-              This documentation landing page deploys natively on Vercel as a static site. To run the live PHP + MySQL application (<code>index.php</code>, <code>create_order.php</code>, <code>uploads/</code>), deploy the repository to a PHP 8.0+ host (cPanel, Hostinger, VPS, or a stateless container with external MySQL and object storage).
+              This landing page deploys directly on Vercel as a static site. To run the live PHP + MySQL app (<code>index.php</code>, <code>create_order.php</code>, <code>uploads/</code>), host the repo on a PHP 8.0+ server (cPanel, Hostinger, VPS, or a stateless container with external MySQL and object storage).
             </p>
           </div>
         </div>
@@ -1093,14 +1296,64 @@
     </section>
   </main>
 
+  <!-- Floating Scroll-to-Action Dock -->
+  <a href="#how-to-run" class="scroll-dock" id="scrollDock">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+    Jump to Setup
+  </a>
+
   <footer>
     <div class="container footer-inner">
       <div><strong>Mouse.</strong> &mdash; Campus Peer-Service Platform</div>
-      <div>Strict 3-Color Documentation &bull; PHP 8.0+ / MySQL 8.0 / Razorpay / Telegram</div>
+      <div>Strict 3-Color System &bull; PHP 8.0+ / MySQL 8.0 / Razorpay / Telegram</div>
     </div>
   </footer>
 
   <script>
+    // Scroll Progress + Floating Dock + Active Nav Highlight
+    const progressBar = document.getElementById('scrollProgressBar');
+    const scrollDock = document.getElementById('scrollDock');
+    const navLinks = document.querySelectorAll('#topNav a');
+    const trackedSections = Array.from(navLinks).map(a => document.getElementById(a.dataset.section));
+
+    function onScroll() {
+      const scrollTop = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+      progressBar.style.width = `${Math.min(100, Math.max(0, pct))}%`;
+
+      scrollDock.classList.toggle('visible', scrollTop > 380 && pct < 88);
+
+      let currentId = '';
+      trackedSections.forEach(sec => {
+        if (sec && scrollTop >= sec.offsetTop - 160) {
+          currentId = sec.id;
+        }
+      });
+      navLinks.forEach(link => {
+        link.classList.toggle('active-nav', link.dataset.section === currentId);
+      });
+    }
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+
+    // IntersectionObserver for Scroll-Triggered Reveals
+    const revealEls = document.querySelectorAll('.reveal');
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.12, rootMargin: '0px 0px -30px 0px' });
+      revealEls.forEach(el => observer.observe(el));
+    } else {
+      revealEls.forEach(el => el.classList.add('is-visible'));
+    }
+
     // 1. Workflow Stage Inspector Data
     const stages = [
       {
@@ -1146,28 +1399,42 @@
     ];
 
     const stageCards = document.querySelectorAll('[data-stage]');
+    const stageInspector = document.getElementById('stageInspector');
     const stageTitle = document.getElementById('stageTitle');
     const stageMeta = document.getElementById('stageMeta');
     const stageDesc = document.getElementById('stageDesc');
     const stageCode = document.getElementById('stageCode');
 
-    function renderStage(idx) {
+    function renderStage(idx, animate = false) {
       const s = stages[idx];
       stageCards.forEach((c, i) => {
         const active = i === idx;
         c.classList.toggle('active', active);
         c.setAttribute('aria-selected', String(active));
       });
-      stageTitle.textContent = s.title;
-      stageDesc.textContent = s.desc;
-      stageCode.textContent = s.code;
-      stageMeta.innerHTML = s.meta
-        .map(m => `<span class="meta-chip">${m.label}: <strong>${m.value}</strong></span>`)
-        .join('');
+
+      const applyContent = () => {
+        stageTitle.textContent = s.title;
+        stageDesc.textContent = s.desc;
+        stageCode.textContent = s.code;
+        stageMeta.innerHTML = s.meta
+          .map(m => `<span class="meta-chip">${m.label}: <strong>${m.value}</strong></span>`)
+          .join('');
+      };
+
+      if (animate) {
+        stageInspector.classList.add('switching');
+        setTimeout(() => {
+          applyContent();
+          stageInspector.classList.remove('switching');
+        }, 120);
+      } else {
+        applyContent();
+      }
     }
 
     stageCards.forEach(card => {
-      card.addEventListener('click', () => renderStage(Number(card.dataset.stage)));
+      card.addEventListener('click', () => renderStage(Number(card.dataset.stage), true));
     });
     renderStage(0);
 
@@ -1258,7 +1525,7 @@
     const calcBinding = document.getElementById('calcBinding');
     const calcTotal = document.getElementById('calcTotal');
 
-    function updateEstimate() {
+    function updateEstimate(bump = false) {
       const opt = calcService.options[calcService.selectedIndex];
       const base = Number(opt.value);
       const perPage = Number(opt.dataset.perpage);
@@ -1267,10 +1534,14 @@
       pagesGroup.classList.toggle('hidden', perPage === 0);
       const total = base + (perPage * pages) + binding;
       calcTotal.textContent = `₹${total.toFixed(2)}`;
+      if (bump) {
+        calcTotal.classList.add('bump');
+        setTimeout(() => calcTotal.classList.remove('bump'), 180);
+      }
     }
 
-    [calcService, calcPages, calcBinding].forEach(el => el.addEventListener('input', updateEstimate));
-    updateEstimate();
+    [calcService, calcPages, calcBinding].forEach(el => el.addEventListener('input', () => updateEstimate(true)));
+    updateEstimate(false);
 
     // 4. Setup Guide Switcher
     const setupGuides = {
