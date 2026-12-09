@@ -1,0 +1,1355 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mouse. — Campus Peer-Service Platform | Architecture &amp; Setup Guide</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    /* Strict 3-Color Professional Palette (No Neon)
+       1. Canvas / Surface : #F8FAFC (and #FFFFFF tint for elevated cards)
+       2. Deep Navy Ink    : #0F172A
+       3. Royal Cobalt     : #1D4ED8
+    */
+    :root {
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --ink: #0F172A;
+      --ink-muted: rgba(15, 23, 42, 0.68);
+      --ink-subtle: rgba(15, 23, 42, 0.45);
+      --border: rgba(15, 23, 42, 0.12);
+      --accent: #1D4ED8;
+      --accent-tint: rgba(29, 78, 216, 0.08);
+      --accent-border: rgba(29, 78, 216, 0.28);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    code, pre, .mono {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(248, 250, 252, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 68px;
+      gap: 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.125rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: var(--ink);
+      color: var(--surface);
+      display: grid;
+      place-items: center;
+      transition: background-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .brand:hover .brand-mark {
+      background: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--ink-muted);
+    }
+
+    nav a:hover {
+      color: var(--accent);
+    }
+
+    .nav-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 16px;
+      border-radius: 8px;
+      background: var(--ink);
+      color: var(--surface);
+      font-size: 0.875rem;
+      font-weight: 600;
+      transition: background-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .nav-cta:hover {
+      background: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    /* Hero */
+    .hero {
+      padding: 72px 0 56px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 48px;
+      align-items: center;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--accent-tint);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      font-size: clamp(2.1rem, 4vw, 3.1rem);
+      line-height: 1.12;
+      letter-spacing: -0.03em;
+      font-weight: 700;
+      margin-bottom: 18px;
+    }
+
+    .hero-sub {
+      font-size: 1.08rem;
+      color: var(--ink-muted);
+      max-width: 56ch;
+      margin-bottom: 28px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 32px;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 20px;
+      border-radius: 8px;
+      background: var(--accent);
+      color: var(--surface);
+      font-weight: 600;
+      font-size: 0.95rem;
+      border: 1px solid var(--accent);
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.2s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      opacity: 0.94;
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 20px;
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 600;
+      font-size: 0.95rem;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: border-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .stack-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .stack-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--ink-muted);
+    }
+
+    /* Hero Summary Card */
+    .hero-panel {
+      background: var(--ink);
+      color: var(--surface);
+      border-radius: 14px;
+      padding: 24px;
+      border: 1px solid var(--ink);
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid rgba(248, 250, 252, 0.14);
+      font-size: 0.82rem;
+      color: rgba(248, 250, 252, 0.72);
+    }
+
+    .panel-badge {
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(29, 78, 216, 0.35);
+      border: 1px solid rgba(248, 250, 252, 0.2);
+      color: var(--surface);
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .stat-list {
+      display: grid;
+      gap: 14px;
+    }
+
+    .stat-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px;
+      border-radius: 10px;
+      background: rgba(248, 250, 252, 0.06);
+      border: 1px solid rgba(248, 250, 252, 0.1);
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .stat-row:hover {
+      border-color: rgba(248, 250, 252, 0.28);
+      background: rgba(248, 250, 252, 0.09);
+    }
+
+    .stat-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: var(--accent);
+      color: var(--surface);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .stat-row h3 {
+      font-size: 0.92rem;
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    .stat-row p {
+      font-size: 0.82rem;
+      color: rgba(248, 250, 252, 0.72);
+    }
+
+    /* Section Commons */
+    section {
+      padding: 68px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-head {
+      max-width: 660px;
+      margin-bottom: 36px;
+    }
+
+    .section-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    h2 {
+      font-size: clamp(1.55rem, 2.6vw, 2.1rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+    }
+
+    .section-desc {
+      color: var(--ink-muted);
+      font-size: 0.98rem;
+    }
+
+    /* Interactive Icon Cards */
+    .cards-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+
+    .cards-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .i-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      cursor: pointer;
+      text-align: left;
+      transition: transform 0.18s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .i-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--accent-border);
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.06);
+    }
+
+    .i-card.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-tint);
+    }
+
+    .icon-box {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background: var(--accent-tint);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+    }
+
+    .i-card:hover .icon-box,
+    .i-card.active .icon-box {
+      background: var(--accent);
+      color: var(--surface);
+      transform: scale(1.05);
+    }
+
+    .step-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--ink-subtle);
+    }
+
+    .i-card.active .step-tag {
+      color: var(--accent);
+    }
+
+    .i-card h3 {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .i-card p {
+      font-size: 0.87rem;
+      color: var(--ink-muted);
+    }
+
+    /* Interactive Stage Inspector */
+    .inspector {
+      margin-top: 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .inspector-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 12px 0 16px;
+    }
+
+    .meta-chip {
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-size: 0.78rem;
+      font-weight: 500;
+    }
+
+    .meta-chip strong {
+      color: var(--accent);
+    }
+
+    .inspector-code {
+      background: var(--ink);
+      color: var(--surface);
+      border-radius: 10px;
+      padding: 18px;
+      font-size: 0.8rem;
+      line-height: 1.55;
+      overflow-x: auto;
+      white-space: pre-wrap;
+    }
+
+    /* Tabs & Filters */
+    .tab-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 22px;
+    }
+
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 15px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--ink-muted);
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--accent-border);
+      color: var(--ink);
+    }
+
+    .tab-btn.active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--surface);
+    }
+
+    /* File Explorer Grid */
+    .file-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .file-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      cursor: pointer;
+      transition: border-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .file-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    .file-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .file-name {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--ink);
+    }
+
+    .file-name svg {
+      color: var(--accent);
+    }
+
+    .file-cat {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--accent-tint);
+      color: var(--accent);
+    }
+
+    .file-card p {
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+    }
+
+    /* Pricing & Estimator */
+    .usage-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .service-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .service-table th,
+    .service-table td {
+      text-align: left;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+
+    .service-table th {
+      background: var(--bg);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-subtle);
+    }
+
+    .service-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .price-badge {
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .estimator-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 22px;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--ink);
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.9rem;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .total-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      border-radius: 10px;
+      background: var(--ink);
+      color: var(--surface);
+      margin-top: 8px;
+    }
+
+    .total-box span {
+      font-size: 0.85rem;
+      color: rgba(248, 250, 252, 0.75);
+    }
+
+    .total-box strong {
+      font-size: 1.35rem;
+      font-weight: 700;
+    }
+
+    /* Setup Terminal */
+    .setup-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .setup-content {
+      padding: 24px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+
+    .step-list {
+      display: grid;
+      gap: 14px;
+    }
+
+    .setup-step {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .step-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      background: var(--accent-tint);
+      color: var(--accent);
+      font-size: 0.8rem;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .code-wrap {
+      position: relative;
+      background: var(--ink);
+      color: var(--surface);
+      border-radius: 10px;
+      padding: 18px;
+      font-size: 0.8rem;
+      line-height: 1.6;
+      overflow-x: auto;
+    }
+
+    .copy-btn {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 6px;
+      background: rgba(248, 250, 252, 0.12);
+      border: 1px solid rgba(248, 250, 252, 0.2);
+      color: var(--surface);
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .copy-btn:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    /* Note Banner */
+    .deploy-banner {
+      margin-top: 24px;
+      padding: 18px 20px;
+      border-radius: 10px;
+      background: var(--accent-tint);
+      border: 1px solid var(--accent-border);
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+    }
+
+    .deploy-banner svg {
+      color: var(--accent);
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    /* Footer */
+    footer {
+      padding: 36px 0;
+      font-size: 0.86rem;
+      color: var(--ink-muted);
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 960px) {
+      .hero-grid,
+      .inspector,
+      .usage-grid,
+      .setup-content {
+        grid-template-columns: 1fr;
+      }
+      .cards-4 {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .cards-3,
+      .file-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      nav {
+        display: none;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .cards-4,
+      .cards-3,
+      .file-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="container nav-inner">
+      <a href="#top" class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="3" width="12" height="18" rx="6"/><path d="M12 7v4"/></svg>
+        </span>
+        <span>Mouse.</span>
+      </a>
+
+      <nav aria-label="Primary navigation">
+        <a href="#how-it-works">How It Works</a>
+        <a href="#whats-inside">What's Inside</a>
+        <a href="#how-to-use">How to Use</a>
+        <a href="#how-to-run">How to Run</a>
+      </nav>
+
+      <a href="#how-to-run" class="nav-cta">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+        Run Locally
+      </a>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <main id="top">
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="eyebrow">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+            PHP 8.0+ &bull; MySQL 8.0 &bull; Razorpay &bull; Telegram Bot
+          </div>
+          <h1>Campus Peer-Service Platform, Explained &amp; Ready to Run.</h1>
+          <p class="hero-sub">
+            <strong>Mouse.</strong> is a 3-sided marketplace connecting students who need academic paperwork or printing done with a squad of peer specialists—coordinated in real time through Razorpay checkout and Telegram inline buttons.
+          </p>
+          <div class="hero-actions">
+            <a href="#how-it-works" class="btn-primary">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
+              Explore Workflow
+            </a>
+            <a href="#how-to-run" class="btn-secondary">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+              Self-Hosting Guide
+            </a>
+          </div>
+          <div class="stack-pills">
+            <span class="stack-pill">Zero-Framework PHP 8</span>
+            <span class="stack-pill">PDO Prepared Statements</span>
+            <span class="stack-pill">HMAC-SHA256 Signed Links</span>
+            <span class="stack-pill">Atomic DB Locking</span>
+          </div>
+        </div>
+
+        <aside class="hero-panel" aria-label="Platform architecture highlights">
+          <div class="panel-header">
+            <span class="mono">architecture.overview</span>
+            <span class="panel-badge">3-Sided Flow</span>
+          </div>
+          <div class="stat-list">
+            <div class="stat-row">
+              <div class="stat-icon">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              </div>
+              <div>
+                <h3>No Admin Portal Needed</h3>
+                <p>Squad specialists claim and complete orders directly from Telegram inline keyboard buttons.</p>
+              </div>
+            </div>
+            <div class="stat-row">
+              <div class="stat-icon">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              </div>
+              <div>
+                <h3>Race-Condition Safe</h3>
+                <p>Atomic SQL state transitions ensure only the first specialist to click "Accept &amp; Start" claims the job.</p>
+              </div>
+            </div>
+            <div class="stat-row">
+              <div class="stat-icon">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+              </div>
+              <div>
+                <h3>Live 10-Second Polling</h3>
+                <p>Students track order progress from <code>received</code> to <code>in_progress</code> to <code>completed</code> on their dashboard.</p>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- How It Works -->
+    <section id="how-it-works">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-label">01 &bull; Interactive Workflow</div>
+          <h2>How Mouse. Works End-to-End</h2>
+          <p class="section-desc">Click any stage below to inspect the exact PHP handler, database state transition, and Telegram payload behind it.</p>
+        </div>
+
+        <div class="cards-4" role="tablist" aria-label="Order lifecycle stages">
+          <button class="i-card active" type="button" data-stage="0" role="tab" aria-selected="true">
+            <div class="icon-box">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+            </div>
+            <span class="step-tag">Stage 01</span>
+            <h3>Submit &amp; Upload</h3>
+            <p>Student selects a service, sets a deadline, and attaches PDF, DOC, or image files.</p>
+          </button>
+
+          <button class="i-card" type="button" data-stage="1" role="tab" aria-selected="false">
+            <div class="icon-box">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+            </div>
+            <span class="step-tag">Stage 02</span>
+            <h3>Razorpay Checkout</h3>
+            <p>Payment is verified with HMAC-SHA256 signatures and idempotency guards.</p>
+          </button>
+
+          <button class="i-card" type="button" data-stage="2" role="tab" aria-selected="false">
+            <div class="icon-box">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            </div>
+            <span class="step-tag">Stage 03</span>
+            <h3>Telegram Dispatch</h3>
+            <p>Squad group receives an alert with signed Accept, Done, and WhatsApp buttons.</p>
+          </button>
+
+          <button class="i-card" type="button" data-stage="3" role="tab" aria-selected="false">
+            <div class="icon-box">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            </div>
+            <span class="step-tag">Stage 04</span>
+            <h3>Live Completion</h3>
+            <p>Specialist marks the job done and the student dashboard updates automatically.</p>
+          </button>
+        </div>
+
+        <div class="inspector" id="stageInspector">
+          <div>
+            <h3 id="stageTitle" style="font-size: 1.15rem; font-weight: 700;">Stage 01: Service Intake &amp; File Validation</h3>
+            <div class="inspector-meta" id="stageMeta"></div>
+            <p id="stageDesc" style="color: var(--ink-muted); font-size: 0.94rem;"></p>
+          </div>
+          <pre class="inspector-code mono" id="stageCode"></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- What's Inside -->
+    <section id="whats-inside">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-label">02 &bull; Codebase Architecture</div>
+          <h2>What Is Inside This Project</h2>
+          <p class="section-desc">A clean, dependency-free PHP 8 codebase. Filter by module to inspect what each file does.</p>
+        </div>
+
+        <div class="tab-bar" id="fileFilters">
+          <button class="tab-btn active" type="button" data-filter="all">All Files (12)</button>
+          <button class="tab-btn" type="button" data-filter="student">Student Flow</button>
+          <button class="tab-btn" type="button" data-filter="squad">Squad &amp; Telegram</button>
+          <button class="tab-btn" type="button" data-filter="security">Security &amp; Core</button>
+        </div>
+
+        <div class="file-grid" id="fileGrid"></div>
+      </div>
+    </section>
+
+    <!-- How to Use -->
+    <section id="how-to-use">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-label">03 &bull; User &amp; Squad Flows</div>
+          <h2>How to Use Mouse.</h2>
+          <p class="section-desc">Browse the service catalog or test the built-in pricing calculator just like the live intake wizard.</p>
+        </div>
+
+        <div class="tab-bar" id="serviceTabs">
+          <button class="tab-btn active" type="button" data-cat="software">Software Services</button>
+          <button class="tab-btn" type="button" data-cat="hardware">Hardware Services</button>
+        </div>
+
+        <div class="usage-grid">
+          <div>
+            <table class="service-table" id="serviceTable">
+              <thead>
+                <tr>
+                  <th>Service</th>
+                  <th>Description</th>
+                  <th>Price</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+
+            <div class="cards-3" style="margin-top: 18px;">
+              <div class="i-card" style="cursor: default;">
+                <div class="icon-box">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                </div>
+                <h3>1. Upload &amp; Pay</h3>
+                <p>Supports PDF, DOC, DOCX, JPG, PNG up to 20 MB with UPI, Cards, or NetBanking.</p>
+              </div>
+              <div class="i-card" style="cursor: default;">
+                <div class="icon-box">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                </div>
+                <h3>2. Squad Claims</h3>
+                <p>First specialist to tap "Accept &amp; Start" locks the order under their name.</p>
+              </div>
+              <div class="i-card" style="cursor: default;">
+                <div class="icon-box">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                </div>
+                <h3>3. Recover Anytime</h3>
+                <p>Students can restore their session using WhatsApp number + Order Reference.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive Cost Estimator -->
+          <div class="estimator-card">
+            <h3 style="font-size: 1.05rem; font-weight: 700; margin-bottom: 4px;">Interactive Order Estimator</h3>
+            <p style="font-size: 0.84rem; color: var(--ink-muted); margin-bottom: 18px;">Preview how <code>create_order.php</code> calculates totals server-side.</p>
+
+            <div class="form-group">
+              <label for="calcService">Select Service</label>
+              <select id="calcService" class="form-control">
+                <option value="99" data-perpage="0">SSP Scholarship / Bus Pass Filing (&#8377;99)</option>
+                <option value="249" data-perpage="0">Research Paper / Thesis Formatting (&#8377;249)</option>
+                <option value="0" data-perpage="2">Note Transcription (&#8377;2 / page)</option>
+                <option value="0" data-perpage="2">Black &amp; White Printing (&#8377;2 / page)</option>
+              </select>
+            </div>
+
+            <div class="form-group" id="pagesGroup">
+              <label for="calcPages">Page Count</label>
+              <input id="calcPages" type="number" min="1" max="500" value="15" class="form-control" />
+            </div>
+
+            <div class="form-group">
+              <label for="calcBinding">Optional Hardware Add-on</label>
+              <select id="calcBinding" class="form-control">
+                <option value="0">None (&#8377;0)</option>
+                <option value="30">Spiral Binding (+&#8377;30)</option>
+                <option value="80">Hard Cover Binding (+&#8377;80)</option>
+                <option value="20">Sticker Label (+&#8377;20)</option>
+              </select>
+            </div>
+
+            <div class="total-box">
+              <span>Estimated Razorpay Total</span>
+              <strong id="calcTotal">&#8377;99.00</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- How to Run -->
+    <section id="how-to-run">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-label">04 &bull; Deployment &amp; Setup</div>
+          <h2>How to Run This Project</h2>
+          <p class="section-desc">Choose your environment below to view the exact commands, database import steps, and Telegram setup.</p>
+        </div>
+
+        <div class="tab-bar" id="setupTabs">
+          <button class="tab-btn active" type="button" data-setup="php">PHP Built-in Server</button>
+          <button class="tab-btn" type="button" data-setup="xampp">XAMPP (Local)</button>
+          <button class="tab-btn" type="button" data-setup="shared">Shared Hosting (cPanel)</button>
+          <button class="tab-btn" type="button" data-setup="telegram">Telegram Bot Setup</button>
+        </div>
+
+        <div class="setup-box">
+          <div class="setup-content">
+            <div class="step-list" id="setupSteps"></div>
+            <div class="code-wrap">
+              <button class="copy-btn" type="button" id="copyCodeBtn">Copy</button>
+              <pre class="mono" id="setupCode"></pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="deploy-banner">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+          <div>
+            <strong style="font-size: 0.92rem;">Hosting Note (Vercel vs. PHP Host):</strong>
+            <p style="font-size: 0.86rem; color: var(--ink-muted); margin-top: 2px;">
+              This documentation landing page deploys natively on Vercel as a static site. To run the live PHP + MySQL application (<code>index.php</code>, <code>create_order.php</code>, <code>uploads/</code>), deploy the repository to a PHP 8.0+ host (cPanel, Hostinger, VPS, or a stateless container with external MySQL and object storage).
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div><strong>Mouse.</strong> &mdash; Campus Peer-Service Platform</div>
+      <div>Strict 3-Color Documentation &bull; PHP 8.0+ / MySQL 8.0 / Razorpay / Telegram</div>
+    </div>
+  </footer>
+
+  <script>
+    // 1. Workflow Stage Inspector Data
+    const stages = [
+      {
+        title: 'Stage 01: Service Intake & File Validation',
+        meta: [
+          { label: 'Handler', value: 'create_order.php' },
+          { label: 'Payment Status', value: 'pending' },
+          { label: 'Max Upload', value: '20 MB' }
+        ],
+        desc: 'Validates student name, WhatsApp number, deadline, and optional file upload (MIME-checked and stored in uploads/ with .htaccess execution blocking). Creates a Razorpay order via REST API.',
+        code: `// create_order.php\n$orderRef = 'MOUSE-' . date('Ymd') . '-' . strtoupper(bin2hex(random_bytes(3)));\n// Validates extension allowlist: pdf, doc, docx, jpg, png\n// Inserts pending order into MySQL \`orders\` table`
+      },
+      {
+        title: 'Stage 02: Payment Signature Verification',
+        meta: [
+          { label: 'Handler', value: 'verify_payment.php' },
+          { label: 'Payment Status', value: 'paid' },
+          { label: 'Security', value: 'HMAC-SHA256' }
+        ],
+        desc: 'Verifies Razorpay Checkout signature against RAZORPAY_KEY_SECRET, enforces idempotency so replay requests cannot double-dispatch, logs the student in, and fires the Telegram alert.',
+        code: `// verify_payment.php\n$expected = hash_hmac('sha256', $razorpayOrderId . '|' . $razorpayPaymentId, RAZORPAY_KEY_SECRET);\nif (!hash_equals($expected, $razorpaySignature)) {\n    http_response_code(400);\n    exit('Signature mismatch');\n}`
+      },
+      {
+        title: 'Stage 03: Squad Dispatch & Atomic Claiming',
+        meta: [
+          { label: 'Handlers', value: 'telegram_webhook.php / claim.php' },
+          { label: 'Job Status', value: 'in_progress' },
+          { label: 'Locking', value: 'Atomic SQL' }
+        ],
+        desc: 'Telegram sends an inline keyboard to the private squad group. Clicking "Accept & Start" runs an atomic conditional UPDATE so two specialists can never claim the same task.',
+        code: `🚨 NEW PAID TASK DISPATCH: #MOUSE-20260910-FECDF7\n\n👤 Student:    Arjun Sharma\n🛠  Task:      Research Paper / Thesis Formatting\n💰 Paid:       ₹249.00\n⏰ Deadline:   12 Sep 2026, 11:59 PM\n\n[🛠 Accept & Start]  [✅ Mark Done]  [💬 Chat on WhatsApp]`
+      },
+      {
+        title: 'Stage 04: Real-Time Dashboard & Delivery',
+        meta: [
+          { label: 'Handlers', value: 'dashboard.php / check_status.php' },
+          { label: 'Job Status', value: 'completed' },
+          { label: 'Polling', value: 'Every 10s' }
+        ],
+        desc: 'Once the specialist taps "Mark Done", job_status updates to completed. check_status.php verifies session ownership and returns the updated status and output link to the student dashboard.',
+        code: `// check_status.php (JSON Response)\n{\n  "order_reference": "MOUSE-20260910-FECDF7",\n  "payment_status": "paid",\n  "job_status": "completed",\n  "assigned_member": "Squad Specialist"\n}`
+      }
+    ];
+
+    const stageCards = document.querySelectorAll('[data-stage]');
+    const stageTitle = document.getElementById('stageTitle');
+    const stageMeta = document.getElementById('stageMeta');
+    const stageDesc = document.getElementById('stageDesc');
+    const stageCode = document.getElementById('stageCode');
+
+    function renderStage(idx) {
+      const s = stages[idx];
+      stageCards.forEach((c, i) => {
+        const active = i === idx;
+        c.classList.toggle('active', active);
+        c.setAttribute('aria-selected', String(active));
+      });
+      stageTitle.textContent = s.title;
+      stageDesc.textContent = s.desc;
+      stageCode.textContent = s.code;
+      stageMeta.innerHTML = s.meta
+        .map(m => `<span class="meta-chip">${m.label}: <strong>${m.value}</strong></span>`)
+        .join('');
+    }
+
+    stageCards.forEach(card => {
+      card.addEventListener('click', () => renderStage(Number(card.dataset.stage)));
+    });
+    renderStage(0);
+
+    // 2. Project Files Explorer
+    const projectFiles = [
+      { name: 'index.php', cat: 'student', label: 'Student Flow', desc: 'Landing page and multi-step order intake wizard with service selection.' },
+      { name: 'create_order.php', cat: 'student', label: 'Student Flow', desc: 'Validates form inputs, handles file uploads, and creates Razorpay orders.' },
+      { name: 'verify_payment.php', cat: 'student', label: 'Student Flow', desc: 'Verifies Razorpay HMAC signature, marks order paid, and dispatches Telegram alert.' },
+      { name: 'dashboard.php', cat: 'student', label: 'Student Flow', desc: 'Student order tracking portal with live status badges and file downloads.' },
+      { name: 'check_status.php', cat: 'student', label: 'Student Flow', desc: 'Session-protected JSON polling endpoint returning live job status.' },
+      { name: 'claim.php', cat: 'squad', label: 'Squad & Bot', desc: 'Handles HMAC-signed Accept/Start and Mark Done actions from squad specialists.' },
+      { name: 'telegram_webhook.php', cat: 'squad', label: 'Squad & Bot', desc: 'Production webhook endpoint receiving inline button callbacks from Telegram.' },
+      { name: 'bot_worker.php', cat: 'squad', label: 'Squad & Bot', desc: 'Local-only polling worker for testing Telegram callbacks without ngrok.' },
+      { name: 'config.php', cat: 'security', label: 'Security & Core', desc: 'Master configuration: PDO connection, hardened sessions, CSRF, and env loading.' },
+      { name: 'auth.php', cat: 'security', label: 'Security & Core', desc: 'WhatsApp + 4-digit PIN authentication, logout, and remember-me cookies.' },
+      { name: 'recover_account.php', cat: 'security', label: 'Security & Core', desc: 'Rate-limited account recovery using WhatsApp number and order reference.' },
+      { name: 'schema.sql', cat: 'security', label: 'Security & Core', desc: 'MySQL schema defining users, orders, login_attempts, and performance indexes.' }
+    ];
+
+    const fileGrid = document.getElementById('fileGrid');
+    const filterBtns = document.querySelectorAll('#fileFilters .tab-btn');
+
+    function renderFiles(filter) {
+      const items = filter === 'all' ? projectFiles : projectFiles.filter(f => f.cat === filter);
+      fileGrid.innerHTML = items.map(f => `
+        <div class="file-card">
+          <div class="file-card-top">
+            <span class="file-name mono">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><polyline points="13 2 13 9 20 9"/></svg>
+              ${f.name}
+            </span>
+            <span class="file-cat">${f.label}</span>
+          </div>
+          <p>${f.desc}</p>
+        </div>
+      `).join('');
+    }
+
+    filterBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        filterBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderFiles(btn.dataset.filter);
+      });
+    });
+    renderFiles('all');
+
+    // 3. Service Catalog & Cost Estimator
+    const servicesData = {
+      software: [
+        { name: 'SSP Scholarship / Bus Pass Filing', desc: 'Fills the online portal accurately for you', price: '₹99' },
+        { name: 'Research Paper / Thesis Formatting', desc: 'Formats your document to submission guidelines', price: '₹249' },
+        { name: 'Note Transcription', desc: 'Converts handwritten notes into digital text', price: '₹2 / page' }
+      ],
+      hardware: [
+        { name: 'Black & White Printing', desc: 'Crisp campus printing per page', price: '₹2 / page' },
+        { name: 'Spiral Binding', desc: 'Durable spiral bind for reports &amp; records', price: '₹30' },
+        { name: 'Hard Cover Binding', desc: 'Formal thesis/project hard binding', price: '₹80' },
+        { name: 'Sticker Label', desc: 'Custom cover sticker label', price: '₹20' }
+      ]
+    };
+
+    const serviceTbody = document.querySelector('#serviceTable tbody');
+    const serviceTabs = document.querySelectorAll('#serviceTabs .tab-btn');
+
+    function renderServices(cat) {
+      serviceTbody.innerHTML = servicesData[cat].map(s => `
+        <tr>
+          <td style="font-weight: 600;">${s.name}</td>
+          <td style="color: var(--ink-muted);">${s.desc}</td>
+          <td class="price-badge">${s.price}</td>
+        </tr>
+      `).join('');
+    }
+
+    serviceTabs.forEach(btn => {
+      btn.addEventListener('click', () => {
+        serviceTabs.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderServices(btn.dataset.cat);
+      });
+    });
+    renderServices('software');
+
+    const calcService = document.getElementById('calcService');
+    const calcPages = document.getElementById('calcPages');
+    const pagesGroup = document.getElementById('pagesGroup');
+    const calcBinding = document.getElementById('calcBinding');
+    const calcTotal = document.getElementById('calcTotal');
+
+    function updateEstimate() {
+      const opt = calcService.options[calcService.selectedIndex];
+      const base = Number(opt.value);
+      const perPage = Number(opt.dataset.perpage);
+      const pages = Math.max(1, Number(calcPages.value) || 1);
+      const binding = Number(calcBinding.value);
+      pagesGroup.classList.toggle('hidden', perPage === 0);
+      const total = base + (perPage * pages) + binding;
+      calcTotal.textContent = `₹${total.toFixed(2)}`;
+    }
+
+    [calcService, calcPages, calcBinding].forEach(el => el.addEventListener('input', updateEstimate));
+    updateEstimate();
+
+    // 4. Setup Guide Switcher
+    const setupGuides = {
+      php: {
+        steps: [
+          { title: 'Create the MySQL database', text: 'Create mouse_db and import schema.sql once.' },
+          { title: 'Copy environment template', text: 'Copy .env.example to .env and add your DB, Razorpay, and Telegram keys.' },
+          { title: 'Start PHP built-in server', text: 'Run php -S localhost:8000 and open http://localhost:8000.' },
+          { title: 'Run local Telegram worker (optional)', text: 'Run php bot_worker.php in a second terminal to test inline buttons locally.' }
+        ],
+        code: `# 1. Import database\nmysql -u root -p -e "CREATE DATABASE mouse_db CHARACTER SET utf8mb4;"\nmysql -u root -p mouse_db < schema.sql\n\n# 2. Configure environment\ncp .env.example .env\n\n# 3. Start local server\nphp -S localhost:8000\n\n# 4. (Optional) Local Telegram polling\nphp bot_worker.php`
+      },
+      xampp: {
+        steps: [
+          { title: 'Move project to htdocs', text: 'Place the folder inside /Applications/XAMPP/xamppfiles/htdocs/mouse (macOS) or C:\\xampp\\htdocs\\mouse (Windows).' },
+          { title: 'Import schema.sql in phpMyAdmin', text: 'Open http://localhost/phpmyadmin, create mouse_db, and import schema.sql.' },
+          { title: 'Update .env', text: 'Set DB_HOST=127.0.0.1, DB_USER=root, and BASE_URL=http://localhost/mouse.' },
+          { title: 'Visit in browser', text: 'Open http://localhost/mouse/index.php.' }
+        ],
+        code: `# .env for XAMPP\nDB_HOST=127.0.0.1\nDB_PORT=3306\nDB_NAME=mouse_db\nDB_USER=root\nDB_PASS=\n\nBASE_URL=http://localhost/mouse\nRAZORPAY_KEY_ID=rzp_test_XXXXXXXXXXXX\nRAZORPAY_KEY_SECRET=XXXXXXXXXXXXXXXXXXXXXXXX\nTELEGRAM_BOT_TOKEN=123456789:AABBCCDDEEFF\nTELEGRAM_CHAT_ID=-1001234567890`
+      },
+      shared: {
+        steps: [
+          { title: 'Upload PHP files to public_html', text: 'Upload *.php, schema.sql, and .env via FTP or cPanel File Manager.' },
+          { title: 'Create MySQL database & import schema', text: 'Create DB + user in cPanel MySQL Databases and import schema.sql via phpMyAdmin.' },
+          { title: 'Protect uploads/ directory', text: 'Ensure uploads/.htaccess blocks script execution and directory listing.' },
+          { title: 'Enable HTTPS', text: 'Razorpay live keys and Telegram webhooks require a valid SSL certificate.' }
+        ],
+        code: `# Create and secure uploads directory\nmkdir -p public_html/uploads\n\n# public_html/uploads/.htaccess\nOptions -ExecCGI -Indexes\nAddHandler cgi-script .php .php3 .php4 .php5 .phtml .pl .py .jsp .asp .sh .cgi`
+      },
+      telegram: {
+        steps: [
+          { title: 'Create bot via @BotFather', text: 'Send /newbot on Telegram and copy the Bot Token into .env.' },
+          { title: 'Create private Squad Group', text: 'Add your bot to the group and copy the negative chat ID (e.g. -100...).' },
+          { title: 'Register production webhook', text: 'Point Telegram setWebhook to https://yourdomain.com/telegram_webhook.php with secret_token.' }
+        ],
+        code: `# Register Telegram Webhook (Production)\ncurl -X POST "https://api.telegram.org/bot<YOUR_BOT_TOKEN>/setWebhook" \\\n  -d "url=https://yourdomain.com/telegram_webhook.php" \\\n  -d "secret_token=mouse_squad_secret_token_2026"`
+      }
+    };
+
+    const setupTabs = document.querySelectorAll('#setupTabs .tab-btn');
+    const setupSteps = document.getElementById('setupSteps');
+    const setupCode = document.getElementById('setupCode');
+    const copyCodeBtn = document.getElementById('copyCodeBtn');
+
+    function renderSetup(key) {
+      const g = setupGuides[key];
+      setupSteps.innerHTML = g.steps.map((s, i) => `
+        <div class="setup-step">
+          <span class="step-num">${i + 1}</span>
+          <div>
+            <strong style="font-size: 0.92rem; display: block;">${s.title}</strong>
+            <span style="font-size: 0.85rem; color: var(--ink-muted);">${s.text}</span>
+          </div>
+        </div>
+      `).join('');
+      setupCode.textContent = g.code;
+      copyCodeBtn.textContent = 'Copy';
+    }
+
+    setupTabs.forEach(btn => {
+      btn.addEventListener('click', () => {
+        setupTabs.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderSetup(btn.dataset.setup);
+      });
+    });
+
+    copyCodeBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(setupCode.textContent);
+        copyCodeBtn.textContent = 'Copied!';
+        setTimeout(() => { copyCodeBtn.textContent = 'Copy'; }, 1500);
+      } catch {
+        copyCodeBtn.textContent = 'Copy failed';
+      }
+    });
+
+    renderSetup('php');
+  </script>
+</body>
+</html>
