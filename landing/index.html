@@ -1621,6 +1621,152 @@
     });
 
     renderSetup('php');
+
+    // 5. Cool Mode Click Particle Effect (Vanilla JS port, strict 3-color palette)
+    (function initCoolMode() {
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        return;
+      }
+
+      const SVG_NS = 'http://www.w3.org/2000/svg';
+      const PALETTE = ['#1D4ED8', '#0F172A', '#FFFFFF'];
+
+      function getContainer() {
+        const id = '_coolMode_effect';
+        const existing = document.getElementById(id);
+        if (existing) return existing;
+        const container = document.createElement('div');
+        container.id = id;
+        container.style.cssText = 'overflow:hidden; position:fixed; inset:0; pointer-events:none; z-index:2147483647;';
+        document.body.appendChild(container);
+        return container;
+      }
+
+      function applyCoolMode(element, options = {}) {
+        const sizes = [12, 16, 20, 26, 32];
+        const limit = options.limit || 45;
+        let particles = [];
+        let autoAddParticle = false;
+        let mouseX = 0;
+        let mouseY = 0;
+        let lastParticleTimestamp = 0;
+        const particleGenerationDelay = 30;
+        let rafId = null;
+
+        const container = getContainer();
+
+        function appendCircleParticle(particle, size) {
+          const svg = document.createElementNS(SVG_NS, 'svg');
+          const circle = document.createElementNS(SVG_NS, 'circle');
+          const fill = PALETTE[Math.floor(Math.random() * PALETTE.length)];
+
+          circle.setAttribute('cx', (size / 2).toString());
+          circle.setAttribute('cy', (size / 2).toString());
+          circle.setAttribute('r', (size / 2 - 1).toString());
+          circle.setAttribute('fill', fill);
+          if (fill === '#FFFFFF') {
+            circle.setAttribute('stroke', '#0F172A');
+            circle.setAttribute('stroke-width', '1.5');
+          }
+
+          svg.appendChild(circle);
+          svg.setAttribute('width', size.toString());
+          svg.setAttribute('height', size.toString());
+          particle.appendChild(svg);
+        }
+
+        function generateParticle() {
+          const size = options.size || sizes[Math.floor(Math.random() * sizes.length)];
+          const speedHorz = options.speedHorz || Math.random() * 8;
+          const speedUp = options.speedUp || Math.random() * 20 + 6;
+          const spinVal = Math.random() * 360;
+          const spinSpeed = Math.random() * 30 * (Math.random() <= 0.5 ? -1 : 1);
+          const top = mouseY - size / 2;
+          const left = mouseX - size / 2;
+          const direction = Math.random() <= 0.5 ? -1 : 1;
+
+          const particle = document.createElement('div');
+          appendCircleParticle(particle, size);
+          particle.style.cssText = `position:absolute; will-change:transform; top:${top}px; left:${left}px; transform:rotate(${spinVal}deg);`;
+          container.appendChild(particle);
+
+          particles.push({ direction, element: particle, left, size, speedHorz, speedUp, spinSpeed, spinVal, top });
+        }
+
+        function refreshParticles() {
+          const maxHeight = Math.max(window.innerHeight, document.documentElement.clientHeight);
+          particles = particles.filter((p) => {
+            p.left = p.left - p.speedHorz * p.direction;
+            p.top = p.top - p.speedUp;
+            p.speedUp = Math.min(p.size, p.speedUp - 1);
+            p.spinVal = p.spinVal + p.spinSpeed;
+
+            if (p.top >= maxHeight + p.size) {
+              p.element.remove();
+              return false;
+            }
+
+            p.element.style.top = `${p.top}px`;
+            p.element.style.left = `${p.left}px`;
+            p.element.style.transform = `rotate(${p.spinVal}deg)`;
+            return true;
+          });
+        }
+
+        function loop() {
+          const now = performance.now();
+          if (autoAddParticle && particles.length < limit && now - lastParticleTimestamp > particleGenerationDelay) {
+            generateParticle();
+            lastParticleTimestamp = now;
+          }
+          refreshParticles();
+          if (autoAddParticle || particles.length > 0) {
+            rafId = requestAnimationFrame(loop);
+          } else {
+            rafId = null;
+          }
+        }
+
+        function ensureLoop() {
+          if (!rafId) {
+            rafId = requestAnimationFrame(loop);
+          }
+        }
+
+        function updatePos(e) {
+          if (e.touches && e.touches.length) {
+            mouseX = e.touches[0].clientX;
+            mouseY = e.touches[0].clientY;
+          } else {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+          }
+        }
+
+        function onTap(e) {
+          updatePos(e);
+          // Immediate burst on click + continuous emission while held
+          for (let i = 0; i < 4; i++) {
+            if (particles.length < limit) generateParticle();
+          }
+          autoAddParticle = true;
+          ensureLoop();
+        }
+
+        function onTapEnd() {
+          autoAddParticle = false;
+        }
+
+        const isTouch = 'ontouchstart' in window;
+        element.addEventListener(isTouch ? 'touchmove' : 'mousemove', updatePos, { passive: true });
+        element.addEventListener(isTouch ? 'touchstart' : 'mousedown', onTap, { passive: true });
+        element.addEventListener(isTouch ? 'touchend' : 'mouseup', onTapEnd, { passive: true });
+        element.addEventListener('mouseleave', onTapEnd, { passive: true });
+      }
+
+      const targets = document.querySelectorAll('.btn-primary, .btn-secondary, .nav-cta, .i-card[data-stage], .tab-btn, .copy-btn, .scroll-dock');
+      targets.forEach((el) => applyCoolMode(el));
+    })();
   </script>
 </body>
 </html>
